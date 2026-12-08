@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simple Quiz Application</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#f4f5fb;color:#1c1e2d}
+header{background:linear-gradient(135deg,#6c4cf1,#14b8a6);color:#fff;padding:48px 20px 70px;text-align:center}
+header h1{margin:0 0 8px;font-size:clamp(1.7rem,5vw,2.6rem)}header p{margin:0;opacity:.9}
+main{max-width:860px;margin:-40px auto 40px;padding:0 16px}
+.card{background:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 28px rgba(0,0,0,.09);margin-bottom:16px}
+button{border:0;background:#6c4cf1;color:#fff;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600;margin:4px 4px 4px 0}
+button.o{background:#eef0fb;color:#1c1e2d;display:block;width:100%;text-align:left;padding:14px}button.o:hover{background:#ddd6ff}
+input{padding:10px;border:1px solid #ccd;border-radius:10px;margin:4px 4px 4px 0;max-width:100%}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #eee;text-align:left}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.tag{background:#e9e4ff;color:#6c4cf1;padding:3px 10px;border-radius:99px;font-size:.8rem;font-weight:600}
+.bar{height:8px;background:#e5e7f3;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#6c4cf1,#14b8a6)}
+</style></head><body><header><h1>Simple Quiz Application</h1><p>Java Module 1: arrays, loops, operators</p></header><main><div class="card" id="app"></div></main><script>
+const j=(u,o)=>fetch(u,o).then(r=>r.json());
+let qs=[],i=0,ans=[];
+j('/api/questions').then(d=>{qs=d;show()});
+function show(){const c=document.getElementById('app');
+if(i>=qs.length){j('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ans)}).then(r=>{c.innerHTML=`<h2>Your score: ${r.score} / ${r.total}</h2><div class="bar"><i style="width:${r.score/r.total*100}%"></i></div><br><button onclick="i=0;ans=[];show()">Try again</button>`});return}
+const q=qs[i];c.innerHTML=`<span class="tag">Question ${i+1} of ${qs.length}</span><div class="bar" style="margin:12px 0"><i style="width:${i/qs.length*100}%"></i></div><h3>${q.q}</h3>`+q.options.map((o,k)=>`<button class="o" onclick="ans[i]=${k};i++;show()">${o}</button>`).join('')}
+</script></body></html>
